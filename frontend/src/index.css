@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+    --animate-fade-in-up: fade-in-up 0.8s ease-out forwards;
+    --animate-fade-in: fade-in 1s ease-out forwards;
+    --animate-glow: glow 2s ease-in-out infinite alternate;
+
+    @keyframes fade-in-up {
+        0% {
+            opacity: 0;
+            transform: translateY(30px) scale(0.95);
+        }
+        100% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @keyframes fade-in {
+        0% { opacity: 0; }
+        100% { opacity: 1; }
+    }
+
+    @keyframes glow {
+        0% { box-shadow: 0 0 10px rgba(139, 92, 246, 0.4); }
+        100% { box-shadow: 0 0 25px rgba(139, 92, 246, 0.8), 0 0 10px rgba(217, 70, 239, 0.6); }
+    }
+}
+
+@layer utilities {
+    .animate-fade-in-up {
+        opacity: 0;
+    }
+    .animate-fade-in {
+        opacity: 0;
+    }
+    
+    .glass-panel {
+        @apply bg-slate-900/40 backdrop-blur-xl border border-slate-700/50 shadow-2xl;
+    }
+    
+    .text-gradient {
+        @apply bg-gradient-to-r from-cyan-400 via-indigo-400 to-fuchsia-500 bg-clip-text text-transparent;
+    }
+}
+
+body {
+    @apply bg-slate-950 text-slate-300;
+}
