@@ -9,22 +9,32 @@ export default function PersonPhotos() {
     const [photos, setPhotos] = useState([]);
     const [personName, setPersonName] = useState('Person');
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
     const [selectedMetadata, setSelectedMetadata] = useState(null);
     const [isLoadingMetadata, setIsLoadingMetadata] = useState(false);
 
     useEffect(() => {
         const fetchData = async () => {
             setLoading(true);
+            setError(null);
             try {
+                console.log(`[PersonPhotos] Fetching photos for person_id: ${personId}`);
                 const [photosRes, peopleRes] = await Promise.all([
                     api.get(`/people/${personId}/photos`),
                     api.get('/people/')
                 ]);
+                console.log(`[PersonPhotos] Got ${photosRes.data.length} photos:`, photosRes.data);
+                console.log('[PersonPhotos] All people:', peopleRes.data);
                 setPhotos(photosRes.data);
                 const person = peopleRes.data.find(p => String(p.person_id) === String(personId));
-                if (person) setPersonName(person.name);
+                if (person) {
+                    setPersonName(person.name);
+                } else {
+                    console.warn(`[PersonPhotos] Person with id ${personId} not found in people list`);
+                }
             } catch (err) {
-                console.error('Failed to load person data', err);
+                console.error('[PersonPhotos] Failed to load person data', err);
+                setError(`Failed to load photos: ${err.response?.data?.message || err.message}`);
             } finally {
                 setLoading(false);
             }
@@ -93,6 +103,11 @@ export default function PersonPhotos() {
             </div>
 
             {/* Photos Grid */}
+            {error && (
+                <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-sm font-medium">
+                    {error}
+                </div>
+            )}
             {loading ? (
                 <div className="flex flex-col items-center justify-center py-24">
                     <Loader2 className="w-10 h-10 text-cyan-400 animate-spin mb-4" />
@@ -101,6 +116,7 @@ export default function PersonPhotos() {
             ) : photos.length === 0 ? (
                 <div className="text-center py-20 glass-panel rounded-3xl border border-dashed border-slate-700">
                     <p className="text-slate-400 font-medium text-lg">No photos found for this person.</p>
+                    <p className="text-slate-600 text-sm mt-2">Person ID: {personId} — check browser console (F12) for details.</p>
                 </div>
             ) : (
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">

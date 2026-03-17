@@ -4,6 +4,7 @@ from flask import Blueprint, request, jsonify, send_from_directory
 from werkzeug.utils import secure_filename
 from models import db, Photo, Face
 from auth import token_required
+from sqlalchemy.orm import joinedload
 from PIL import Image, ExifTags
 import os
 
@@ -102,7 +103,14 @@ def dashboard_stats(current_user):
     ).distinct().count()
 
     # Recent Highlights (last 4 photos)
-    recent_photos = Photo.query.filter_by(user_id=current_user.id).order_by(Photo.uploaded_at.desc()).limit(4).all()
+    recent_photos = (
+        Photo.query
+        .options(joinedload(Photo.faces))
+        .filter_by(user_id=current_user.id)
+        .order_by(Photo.uploaded_at.desc())
+        .limit(4)
+        .all()
+    )
     recent_highlights = []
     for p in recent_photos:
         recent_highlights.append({
@@ -129,7 +137,13 @@ def serve_photo(filename):
 @photo_bp.route('/', methods=['GET'])
 @token_required
 def get_photos(current_user):
-    photos = Photo.query.filter_by(user_id=current_user.id).order_by(Photo.uploaded_at.desc()).all()
+    photos = (
+        Photo.query
+        .options(joinedload(Photo.faces))
+        .filter_by(user_id=current_user.id)
+        .order_by(Photo.uploaded_at.desc())
+        .all()
+    )
     
     return jsonify([{
         'id': p.id,

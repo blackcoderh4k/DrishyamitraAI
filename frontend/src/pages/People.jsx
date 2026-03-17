@@ -94,11 +94,13 @@ export default function People() {
 
 function PersonCard({ person, isEditing, editName, setEditName, onStartEdit, onSave, onCancel, onClick }) {
     return (
-        <div className="group flex flex-col items-center gap-3 cursor-pointer">
+        <div
+            className="group flex flex-col items-center gap-3 cursor-pointer"
+            onClick={!isEditing ? onClick : undefined}
+        >
             {/* Face circle */}
             <div
                 className="relative w-28 h-28 rounded-full overflow-hidden border-2 border-white/10 group-hover:border-cyan-500/50 transition-all duration-300 shadow-lg"
-                onClick={!isEditing ? onClick : undefined}
             >
                 {person.sample_photo ? (
                     <img
@@ -135,7 +137,7 @@ function PersonCard({ person, isEditing, editName, setEditName, onStartEdit, onS
                     <>
                         <span className="text-sm font-semibold text-slate-300 truncate max-w-[100px]">{person.name}</span>
                         <button
-                            onClick={e => { e.stopPropagation(); onStartEdit(); }}
+                            onClick={e => { e.stopPropagation(); e.preventDefault(); onStartEdit(); }}
                             className="text-slate-600 hover:text-slate-300 transition-colors opacity-0 group-hover:opacity-100"
                         >
                             <Pencil className="w-3.5 h-3.5" />

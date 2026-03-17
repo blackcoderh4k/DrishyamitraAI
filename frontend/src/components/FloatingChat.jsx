@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Bot, Send, X, MessageSquare } from 'lucide-react';
 import api from '../api';
 
@@ -9,8 +9,17 @@ export default function FloatingChat() {
     ]);
     const [input, setInput] = useState('');
     const [loading, setLoading] = useState(false);
+    // ✅ FIX: ref for auto-scrolling to the latest message
+    const messagesEndRef = useRef(null);
 
     const toggleChat = () => setIsOpen(!isOpen);
+
+    // ✅ FIX: Auto-scroll to bottom whenever messages change or chat opens
+    useEffect(() => {
+        if (isOpen && messagesEndRef.current) {
+            messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+        }
+    }, [messages, isOpen]);
 
     const sendMessage = async (e) => {
         e.preventDefault();
@@ -25,7 +34,7 @@ export default function FloatingChat() {
             const { data } = await api.post('/chat/query', { query: userQuery });
             setMessages(prev => [...prev, { role: 'bot', text: data.message }]);
         } catch (err) {
-            setMessages(prev => [...prev, { role: 'bot', text: err.response?.data?.message || 'Something went wrong.' }]);
+            setMessages(prev => [...prev, { role: 'bot', text: err.response?.data?.message || 'Something went wrong. Please try again.' }]);
         } finally {
             setLoading(false);
         }
@@ -58,7 +67,7 @@ export default function FloatingChat() {
                             <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-[radial-gradient(ellipse_at_center,rgba(99,102,241,0.05),transparent)]">
                                 <Bot className="w-12 h-12 text-slate-700 mb-4" />
                                 <p className="text-slate-400 text-sm font-medium">Ask me anything about your photos. For example:</p>
-                                <p className="text-slate-500 text-xs mt-2 italic">"Show me mountains."</p>
+                                <p className="text-slate-500 text-xs mt-2 italic">"Show me photos of Raj"</p>
                             </div>
                         )}
                         {messages.map((msg, index) => (
@@ -71,7 +80,6 @@ export default function FloatingChat() {
                         {loading && (
                             <div className="flex justify-start">
                                 <div className="bg-slate-800/80 backdrop-blur-sm border border-white/5 text-slate-400 rounded-2xl rounded-bl-sm px-4 py-3 flex items-center gap-2">
-                                    {/* <Loader2 className="w-4 h-4 animate-spin text-indigo-400" /> */}
                                     <span className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce"></span>
                                     <span className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce delay-75"></span>
                                     <span className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce delay-150"></span>
@@ -79,7 +87,8 @@ export default function FloatingChat() {
                                 </div>
                             </div>
                         )}
-                        {/* <div ref={messagesEndRef} /> */}
+                        {/* ✅ FIX: Scroll anchor — always visible at bottom of messages */}
+                        <div ref={messagesEndRef} />
                     </div>
 
                     {/* Input Area */}
